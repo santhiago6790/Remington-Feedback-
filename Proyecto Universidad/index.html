@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uniremington Opina</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --navy: #0B2340;
+            --crimson: #B2001C;
+            --white: #FFFFFF;
+            --light-gray: #f3f4f6;
+            --subtitle: #4A5568;
+            --success: #10B981;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        
+        /* ESTILOS CORREGIDOS PARA LAS ESTRELLAS */
+        .star-filled {
+            color: var(--crimson) !important;
+        }
+        
+        .star-filled::before {
+            content: "\f005";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+        }
+        
+        .star-empty {
+            color: #D1D5DB !important;
+        }
+        
+        .star-empty::before {
+            content: "\f005";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+        }
+        
+        .star-button {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 8px;
+        }
+        
+        .star-button:hover {
+            transform: scale(1.2);
+        }
+        
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                font-size: 16px;
+            }
+            
+            .container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            
+            .star-button {
+                padding: 6px;
+            }
+        }
+        
+        button:focus {
+            outline: 2px solid var(--crimson);
+            outline-offset: 2px;
+        }
+        
+        textarea {
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body class="min-h-screen" style="background-color: var(--light-gray);">
+    <!-- Header -->
+    <header class="py-4 shadow-md bg-white sticky top-0 z-10">
+        <div class="container mx-auto px-4 flex flex-col items-center">
+            <img id="university-logo" 
+                 src="https://5af080449b.cbaul-cdnwnd.com/3076b9e6764d98cabedb06cee8f2ee64/200000000-573a2573a4/logo-universdad.png?ph=5af080449b" 
+                 alt="Logo Universidad Remington" 
+                 class="h-20 w-auto mb-2 md:h-24"
+                 onerror="this.src='https://placehold.co/200x64/0B2340/FFFFFF?text=Uniremington'">
+            <h1 class="text-3xl font-extrabold text-center md:text-4xl" style="color: var(--navy);">
+                Uniremington Opina
+            </h1>
+            <p class="text-lg mt-2 text-center md:text-xl" style="color: var(--subtitle);">
+                Tu voz es importante para mejorar los servicios
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="flex flex-col items-center justify-center p-6 bg-white rounded-xl shadow-2xl max-w-lg w-full mx-auto text-center fade-in md:p-8">
+            <h2 class="text-2xl font-semibold mb-4 md:text-3xl md:mb-6" style="color: var(--navy);">
+                ¡Bienvenido Estudiante!
+            </h2>
+            <p class="text-gray-600 mb-6 leading-relaxed text-lg md:text-xl">
+                Ayúdanos a evaluar la calidad de nuestros servicios de forma totalmente anónima. 
+                Tu sinceridad nos permite crecer y mejorar continuamente.
+            </p>
+            <button onclick="showScreen('form')" 
+                    class="w-full py-4 px-6 text-white font-bold rounded-lg transition duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl mb-4 text-lg md:text-xl"
+                    style="background-color: var(--navy);">
+                Iniciar encuesta
+            </button>
+            <button onclick="showScreen('feed')" 
+                    class="w-full py-4 px-6 font-semibold rounded-lg transition duration-300 border hover:bg-gray-50 text-lg md:text-xl"
+                    style="border-color: var(--crimson); color: var(--crimson);">
+                Ver Comentarios y Métricas
+            </button>
+        </div>
+
+        <!-- Formulario de Feedback -->
+        <div id="form-screen" class="hidden p-4 bg-white rounded-xl shadow-2xl max-w-3xl w-full mx-auto fade-in md:p-8">
+            <h2 class="text-2xl font-bold mb-4 md:text-3xl md:mb-6" style="color: var(--navy);">
+                Califica nuestros servicios
+            </h2>
+            
+            <div id="form-error" class="hidden mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <p class="text-red-800 text-lg font-medium" id="error-text"></p>
+            </div>
+
+            <form id="feedback-form">
+                <div class="mb-6">
+                    <label class="block text-xl font-medium mb-4 md:text-2xl" style="color: var(--navy);">
+                        Selecciona un área de servicio y califícala:
+                    </label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="ratings-container">
+                        <!-- Las áreas se generarán dinámicamente -->
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label for="comment" class="block text-xl font-medium mb-3 md:text-2xl" style="color: var(--navy);">
+                        Tus comentarios (Opcional)
+                    </label>
+                    <textarea
+                        id="comment"
+                        maxlength="500"
+                        placeholder="Comparte tu opinión de forma anónima..."
+                        rows="5"
+                        class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:border-transparent transition duration-200 text-lg"
+                        oninput="updateCharCount()"
+                    ></textarea>
+                    <div class="flex justify-between items-center mt-2">
+                        <p id="char-count" class="text-base text-gray-500 md:text-lg">0 / 500 caracteres</p>
+                        <span id="char-warning" class="hidden text-base text-amber-600 font-medium md:text-lg">
+                            Casi llegas al límite
+                        </span>
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    id="submit-btn"
+                    class="w-full flex items-center justify-center py-4 px-6 text-white font-bold rounded-lg transition duration-300 transform hover:scale-[1.01] shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-lg md:text-xl"
+                    style="background-color: var(--crimson);"
+                >
+                    <i class="fas fa-paper-plane mr-3"></i>
+                    <span id="submit-text">Enviar mi opinión</span>
+                    <div id="submit-loading" class="hidden items-center ml-3">
+                        <i class="fas fa-spinner loading-spinner mr-2"></i>
+                        <span>Enviando...</span>
+                    </div>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="showScreen('start')"
+                    class="mt-4 w-full text-lg font-semibold text-gray-600 hover:text-gray-800 transition duration-200 py-3 md:text-xl"
+                >
+                    ← Volver al inicio
+                </button>
+            </form>
+        </div>
+
+        <!-- Pantalla de Éxito -->
+        <div id="success-screen" class="hidden flex-col items-center justify-center p-6 bg-white rounded-xl shadow-2xl max-w-lg w-full mx-auto text-center fade-in md:p-10">
+            <div class="mb-6" style="color: var(--success);">
+                <i class="fas fa-check-circle text-6xl md:text-7xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold mb-4 md:text-3xl" style="color: var(--navy);">
+                ¡Gracias por tu opinión!
+            </h2>
+            <p class="text-gray-600 mb-6 leading-relaxed text-lg md:text-xl">
+                Tu feedback ha sido registrado de forma anónima y será de gran ayuda 
+                para mejorar nuestros servicios universitarios.
+            </p>
+            <div class="flex flex-col space-y-4 w-full">
+                <button onclick="showScreen('feed')" 
+                        class="py-4 px-6 text-white font-bold rounded-lg transition duration-300 transform hover:scale-105 shadow-lg text-lg md:text-xl"
+                        style="background-color: var(--navy);">
+                    Ver Comentarios Públicos
+                </button>
+                <button onclick="showScreen('form')" 
+                        class="py-4 px-6 font-semibold rounded-lg transition duration-300 border hover:bg-gray-50 text-lg md:text-xl"
+                        style="border-color: var(--crimson); color: var(--crimson);">
+                    Enviar otra opinión
+                </button>
+            </div>
+        </div>
+
+        <!-- Feed Público -->
+        <div id="feed-screen" class="hidden p-4 bg-white rounded-xl shadow-2xl max-w-3xl w-full mx-auto fade-in md:p-8">
+            <h2 class="text-2xl font-bold mb-4 flex items-center md:text-3xl md:mb-6" style="color: var(--navy);">
+                <i class="fas fa-users mr-3"></i>
+                Feed de Comentarios Públicos
+            </h2>
+
+            <!-- Panel de Métricas -->
+            <div id="metrics-panel" class="p-4 bg-white rounded-xl shadow-lg border border-gray-100 mb-6 md:p-6">
+                <h3 class="text-xl font-bold mb-4 flex items-center md:text-2xl" style="color: var(--navy);">
+                    <i class="fas fa-chart-line mr-3"></i>
+                    Panel de Resultados Agregados
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 text-center">
+                        <p class="text-base text-gray-500 mb-2 md:text-lg">Total de Opiniones</p>
+                        <p class="text-2xl font-bold md:text-3xl" id="total-responses" style="color: var(--crimson);">13</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 text-center">
+                        <p class="text-base text-gray-500 mb-2 md:text-lg">Promedio General</p>
+                        <p class="text-2xl font-bold flex items-center justify-center md:text-3xl" style="color: var(--navy);">
+                            <span id="overall-average">3.9</span>
+                            <i class="fas fa-star ml-2" style="color: var(--navy);"></i>
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 text-center">
+                        <p class="text-base text-gray-500 mb-2 md:text-lg">Total de Áreas</p>
+                        <p class="text-2xl font-bold md:text-3xl" id="total-areas" style="color: var(--crimson);">6</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h4 class="text-lg font-semibold md:text-xl" style="color: var(--navy);">Promedio por Área (1-5)</h4>
+                    <div id="areas-metrics">
+                        <!-- Las métricas por área se generarán dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Comentarios -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold md:text-xl" style="color: var(--navy);">
+                    Comentarios Recientes (<span id="comments-count">13</span>)
+                </h3>
+                
+                <div id="comments-container" class="space-y-4">
+                    <!-- Los comentarios se mostrarán aquí -->
+                </div>
+            </div>
+
+            <button onclick="showScreen('start')" 
+                    class="mt-6 w-full py-4 px-4 text-lg font-semibold rounded-lg transition duration-300 border hover:bg-gray-50 md:text-xl"
+                    style="border-color: var(--navy); color: var(--navy);">
+                ← Volver al inicio
+            </button>
+        </div>
+
+        <!-- Pantalla de Error -->
+        <div id="error-screen" class="hidden text-center p-6 bg-white rounded-xl shadow-2xl max-w-lg w-full mx-auto fade-in md:p-8">
+            <h2 class="text-xl font-bold text-red-600 mb-4 md:text-2xl">¡Error!</h2>
+            <p class="text-gray-700 mb-4 text-lg md:text-xl" id="error-message"></p>
+            <button onclick="window.location.reload()" 
+                    class="py-3 px-6 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-200 text-lg md:text-xl">
+                Reintentar
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // Configuración
+        const SERVICE_AREAS = [
+            'Registro y control',
+            'Plataformas virtuales',
+            'Bienestar universitario',
+            'Atención financiera',
+            'Biblioteca',
+            'Infraestructura',
+        ];
+
+        // Estado de la aplicación
+        let currentRatings = {};
+        let hoverStates = {};
+        let userFeedbacks = JSON.parse(localStorage.getItem('uniremington_feedbacks')) || [];
+
+        // 📝 COMENTARIOS DE EJEMPLO - 13 comentarios exactos
+        const sampleComments = [
+            {
+                id: 1,
+                areas: [
+                    { name: 'Plataformas virtuales', rating: 4 },
+                    { name: 'Registro y control', rating: 3 }
+                ],
+                comment: 'Excelente sistema de plataformas virtuales, muy intuitivo y fácil de usar. El proceso de registro fue aceptable pero podría mejorar.'
+            },
+            {
+                id: 2,
+                areas: [
+                    { name: 'Biblioteca', rating: 3 },
+                    { name: 'Infraestructura', rating: 4 }
+                ],
+                comment: 'La biblioteca tiene buen material pero el horario es limitado. Las instalaciones están bien mantenidas en general.'
+            },
+            {
+                id: 3,
+                areas: [
+                    { name: 'Atención financiera', rating: 4 },
+                    { name: 'Registro y control', rating: 3 }
+                ],
+                comment: 'Buena atención en el área financiera, resolvieron mis dudas. El registro podría ser más ágil.'
+            },
+            {
+                id: 4,
+                areas: [
+                    { name: 'Bienestar universitario', rating: 3 },
+                    { name: 'Infraestructura', rating: 4 }
+                ],
+                comment: 'Bienestar universitario ofrece actividades interesantes pero podría tener más variedad. Las instalaciones deportivas están bien.'
+            },
+            {
+                id: 5,
+                areas: [
+                    { name: 'Plataformas virtuales', rating: 5 },
+                    { name: 'Biblioteca', rating: 4 },
+                    { name: 'Atención financiera', rating: 4 }
+                ],
+                comment: 'Las plataformas virtuales son excepcionales, la biblioteca tiene buen material y atención financiera siempre disponible.'
+            },
+            {
+                id: 6,
+                areas: [
+                    { name: 'Registro y control', rating: 3 },
+                    { name: 'Bienestar universitario', rating: 4 }
+                ],
+                comment: 'El proceso de registro es un poco burocrático pero funcional. Bienestar universitario organiza buenas actividades.'
+            },
+            {
+                id: 7,
+                areas: [
+                    { name: 'Infraestructura', rating: 4 },
+                    { name: 'Plataformas virtuales', rating: 5 }
+                ],
+                comment: 'Las instalaciones están bien mantenidas y las plataformas virtuales funcionan perfectamente. Buen trabajo en general.'
+            },
+            {
+                id: 8,
+                areas: [
+                    { name: 'Atención financiera', rating: 3 },
+                    { name: 'Registro y control', rating: 3 }
+                ],
+                comment: 'Atención financiera funciona pero con tiempos de espera largos. Registro similar, procesos que podrían optimizarse.'
+            },
+            {
+                id: 9,
+                areas: [
+                    { name: 'Biblioteca', rating: 4 },
+                    { name: 'Plataformas virtuales', rating: 5 },
+                    { name: 'Bienestar universitario', rating: 4 }
+                ],
+                comment: 'La biblioteca tiene un excelente catálogo digital, las plataformas son modernas y bienestar organiza buenos eventos.'
+            },
+            {
+                id: 10,
+                areas: [
+                    { name: 'Infraestructura', rating: 4 },
+                    { name: 'Atención financiera', rating: 4 }
+                ],
+                comment: 'Las zonas comunes están bien mantenidas, y la atención financiera ha mejorado bastante este semestre.'
+            },
+            {
+                id: 11,
+                areas: [
+                    { name: 'Registro y control', rating: 4 },
+                    { name: 'Plataformas virtuales', rating: 5 },
+                    { name: 'Biblioteca', rating: 4 }
+                ],
+                comment: 'Registro en línea funciona bien, plataformas estables y biblioteca con buenos recursos. Experiencia positiva en general.'
+            },
+            {
+                id: 12,
+                areas: [
+                    { name: 'Bienestar universitario', rating: 4 },
+                    { name: 'Infraestructura', rating: 4 },
+                    { name: 'Plataformas virtuales', rating: 4 }
+                ],
+                comment: 'Me gusta la variedad de actividades que ofrece bienestar universitario. Las instalaciones son cómodas y las plataformas funcionan bien para las clases virtuales.'
+            },
+            {
+                id: 13,
+                areas: [
+                    { name: 'Atención financiera', rating: 4 },
+                    { name: 'Biblioteca', rating: 3 },
+                    { name: 'Registro y control', rating: 4 }
+                ],
+                comment: 'Muy buena experiencia con atención financiera, siempre resuelven las dudas puntualmente. La biblioteca podría ampliar su horario de atención los fines de semana.'
+            }
+        ];
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM cargado - Inicializando aplicación');
+            initializeRatings();
+            displayAllComments();
+            updateMetricsDisplay();
+        });
+
+        function initializeRatings() {
+            console.log('Inicializando sistema de calificaciones');
+            
+            // Inicializar ratings y hover states
+            SERVICE_AREAS.forEach(area => {
+                currentRatings[area] = 0;
+                hoverStates[area] = 0;
+            });
+            
+            // Generar inputs de rating
+            const container = document.getElementById('ratings-container');
+            container.innerHTML = '';
+            
+            SERVICE_AREAS.forEach(area => {
+                const ratingHtml = `
+                    <div class="flex flex-col items-start py-4 px-4 bg-white rounded-lg shadow-sm mb-4 border border-gray-200 rating-area" data-area="${area}">
+                        <span class="text-lg font-medium text-gray-700 mb-3 md:text-xl">${area}</span>
+                        <div class="flex space-x-2 stars-container" id="stars-${area.replace(/\s+/g, '-')}">
+                            ${[1,2,3,4,5].map(star => `
+                                <button type="button" 
+                                        class="star-button"
+                                        data-area="${area}"
+                                        data-rating="${star}"
+                                        onclick="setRating('${area}', ${star})"
+                                        onmouseenter="setHover('${area}', ${star})" 
+                                        onmouseleave="clearHover('${area}')">
+                                    <i class="fas fa-star text-3xl md:text-4xl" id="star-${area.replace(/\s+/g, '-')}-${star}"></i>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="mt-2 text-sm text-gray-500" id="rating-text-${area.replace(/\s+/g, '-')}">
+                            Sin calificar
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += ratingHtml;
+            });
+
+            // Actualizar display inicial
+            SERVICE_AREAS.forEach(area => {
+                updateStarDisplay(area);
+            });
+            
+            console.log('Sistema de calificaciones inicializado');
+        }
+
+        function setRating(area, rating) {
+            console.log(`Calificando ${area} con ${rating} estrellas`);
+            currentRatings[area] = rating;
+            updateStarDisplay(area);
+            updateRatingText(area);
+        }
+
+        function setHover(area, rating) {
+            hoverStates[area] = rating;
+            updateStarDisplay(area);
+        }
+
+        function clearHover(area) {
+            hoverStates[area] = 0;
+            updateStarDisplay(area);
+        }
+
+        function updateStarDisplay(area) {
+            const currentRating = currentRatings[area];
+            const hoverRating = hoverStates[area];
+            const displayRating = hoverRating || currentRating;
+
+            for (let star = 1; star <= 5; star++) {
+                const starId = `star-${area.replace(/\s+/g, '-')}-${star}`;
+                const starElement = document.getElementById(starId);
+                
+                if (starElement) {
+                    if (star <= displayRating) {
+                        starElement.className = 'fas fa-star text-3xl md:text-4xl star-filled';
+                    } else {
+                        starElement.className = 'fas fa-star text-3xl md:text-4xl star-empty';
+                    }
+                }
+            }
+        }
+
+        function updateRatingText(area) {
+            const rating = currentRatings[area];
+            const textElement = document.getElementById(`rating-text-${area.replace(/\s+/g, '-')}`);
+            if (textElement) {
+                if (rating > 0) {
+                    textElement.textContent = `Calificado: ${rating} estrella${rating > 1 ? 's' : ''}`;
+                    textElement.className = 'mt-2 text-base text-green-600 font-medium';
+                } else {
+                    textElement.textContent = 'Sin calificar';
+                    textElement.className = 'mt-2 text-sm text-gray-500';
+                }
+            }
+        }
+
+        function updateCharCount() {
+            const comment = document.getElementById('comment');
+            const charCount = document.getElementById('char-count');
+            const charWarning = document.getElementById('char-warning');
+            
+            charCount.textContent = `${comment.value.length} / 500 caracteres`;
+            
+            if (comment.value.length > 450) {
+                charWarning.classList.remove('hidden');
+            } else {
+                charWarning.classList.add('hidden');
+            }
+        }
+
+        function showScreen(screenName) {
+            console.log(`Mostrando pantalla: ${screenName}`);
+            
+            // Ocultar todas las pantallas
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('form-screen').classList.add('hidden');
+            document.getElementById('success-screen').classList.add('hidden');
+            document.getElementById('feed-screen').classList.add('hidden');
+            document.getElementById('error-screen').classList.add('hidden');
+            
+            // Mostrar la pantalla solicitada
+            document.getElementById(screenName + '-screen').classList.remove('hidden');
+            
+            // Si es el feed, actualizar comentarios y métricas
+            if (screenName === 'feed') {
+                displayAllComments();
+                updateMetricsDisplay();
+            }
+            
+            // Si es el formulario, resetear
+            if (screenName === 'form') {
+                resetForm();
+            }
+        }
+
+        function resetForm() {
+            SERVICE_AREAS.forEach(area => {
+                currentRatings[area] = 0;
+                hoverStates[area] = 0;
+            });
+            document.getElementById('comment').value = '';
+            updateCharCount();
+            initializeRatings();
+            hideError();
+        }
+
+        function hideError() {
+            document.getElementById('form-error').classList.add('hidden');
+        }
+
+        function showError(message) {
+            document.getElementById('error-text').textContent = message;
+            document.getElementById('form-error').classList.remove('hidden');
+        }
+
+        // Manejar envío del formulario
+        document.getElementById('feedback-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitFeedback();
+        });
+
+        function submitFeedback() {
+            // Validar que haya al menos una calificación
+            const hasRating = Object.values(currentRatings).some(rating => rating > 0);
+            if (!hasRating) {
+                showError('Por favor, califica al menos un área de servicio');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            const submitText = document.getElementById('submit-text');
+            const submitLoading = document.getElementById('submit-loading');
+            
+            submitBtn.disabled = true;
+            submitText.classList.add('hidden');
+            submitLoading.classList.remove('hidden');
+            
+            // Guardar el comentario del usuario
+            setTimeout(() => {
+                const comment = document.getElementById('comment').value;
+                const ratedAreas = SERVICE_AREAS
+                    .filter(area => currentRatings[area] > 0)
+                    .map(area => ({ name: area, rating: currentRatings[area] }));
+                
+                // Crear nuevo feedback del usuario
+                const newFeedback = {
+                    id: Date.now(), // ID único
+                    areas: ratedAreas,
+                    comment: comment.trim() || null,
+                    isUserFeedback: true // Marcar como comentario del usuario
+                };
+                
+                // Guardar en localStorage
+                userFeedbacks.push(newFeedback);
+                localStorage.setItem('uniremington_feedbacks', JSON.stringify(userFeedbacks));
+                
+                console.log('Feedback del usuario guardado:', newFeedback);
+                
+                showScreen('success');
+                submitBtn.disabled = false;
+                submitText.classList.remove('hidden');
+                submitLoading.classList.add('hidden');
+            }, 1500);
+        }
+
+        // Mostrar TODOS los comentarios (ejemplo + usuario)
+        function displayAllComments() {
+            const container = document.getElementById('comments-container');
+            const commentsCount = document.getElementById('comments-count');
+            
+            // Combinar comentarios de ejemplo con los del usuario
+            const allComments = [...userFeedbacks, ...sampleComments];
+            
+            commentsCount.textContent = allComments.length;
+            
+            container.innerHTML = allComments.map(feedback => `
+                <div class="p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 ${feedback.isUserFeedback ? 'border-l-4 border-l-green-500' : ''}">
+                    ${feedback.isUserFeedback ? `
+                        <div class="flex items-center mb-2">
+                            <span class="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded">
+                                Tu comentario
+                            </span>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="mb-3">
+                        <p class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-2">
+                            Áreas Evaluadas:
+                        </p>
+                        <div class="space-y-2">
+                            ${feedback.areas.map(area => `
+                                <div class="flex items-center justify-between">
+                                    <span class="text-base font-medium text-gray-700 mr-4 md:text-lg">
+                                        ${area.name}
+                                    </span>
+                                    <div class="flex items-center space-x-1">
+                                        ${[1,2,3,4,5].map(star => `
+                                            <i class="fas fa-star text-lg ${star <= area.rating ? 'star-filled' : 'text-gray-300'} md:text-xl"></i>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    ${feedback.comment ? `
+                        <p class="text-gray-800 italic border-l-4 pl-3 py-2 mt-3 bg-white rounded-r-lg text-base md:text-lg" style="border-color: var(--navy);">
+                            "${feedback.comment}"
+                        </p>
+                    ` : `
+                        <p class="text-gray-500 text-base italic mt-3 md:text-lg">
+                            (Sin comentario adicional)
+                        </p>
+                    `}
+                </div>
+            `).join('');
+        }
+
+        // Calcular y mostrar métricas basadas en TODOS los comentarios
+        function updateMetricsDisplay() {
+            // Combinar todos los comentarios para calcular métricas
+            const allComments = [...userFeedbacks, ...sampleComments];
+            
+            const areaSums = {};
+            const areaCounts = {};
+            let totalResponses = allComments.length;
+            
+            allComments.forEach(feedback => {
+                feedback.areas.forEach(area => {
+                    if (!areaSums[area.name]) {
+                        areaSums[area.name] = 0;
+                        areaCounts[area.name] = 0;
+                    }
+                    areaSums[area.name] += area.rating;
+                    areaCounts[area.name]++;
+                });
+            });
+            
+            // Calcular promedio general
+            let totalSum = 0;
+            let totalCount = 0;
+            
+            Object.keys(areaSums).forEach(areaName => {
+                totalSum += areaSums[areaName];
+                totalCount += areaCounts[areaName];
+            });
+            
+            const overallAverage = totalCount > 0 ? (totalSum / totalCount).toFixed(1) : '0.0';
+            
+            // Actualizar métricas en la UI
+            document.getElementById('total-responses').textContent = totalResponses;
+            document.getElementById('overall-average').textContent = overallAverage;
+            
+            // Actualizar métricas por área
+            const areasContainer = document.getElementById('areas-metrics');
+            areasContainer.innerHTML = SERVICE_AREAS.map(area => {
+                const average = areaSums[area] ? (areaSums[area] / areaCounts[area]).toFixed(1) : '0.0';
+                const count = areaCounts[area] || 0;
+                const percentage = (parseFloat(average) / 5) * 100;
+                
+                return `
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-base md:text-lg">
+                            <span class="font-medium text-gray-700 flex items-center">
+                                ${area}
+                                <span class="ml-2 text-sm text-gray-500">
+                                    (${count} ${count === 1 ? 'voto' : 'votos'})
+                                </span>
+                            </span>
+                            <span class="font-bold text-gray-900 flex items-center">
+                                ${average}
+                                <i class="fas fa-star ml-2 star-filled"></i>
+                            </span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="h-3 rounded-full transition-all duration-700 ease-out" 
+                                 style="width: ${percentage}%; background-color: var(--navy);"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
